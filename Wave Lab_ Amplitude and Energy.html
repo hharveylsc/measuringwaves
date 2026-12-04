@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wave Lab: Amplitude and Energy</title>
+<style>
+:root{--bg:#f6f8fb;--fg:#14202e;--card:#fff;--ac:#0b6bcb;--ok:#0a7a3d;--no:#b3261e;--bd:#c9d3df;--w:#cfe6fb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10171f;--fg:#eaf0f6;--card:#1a2430;--ac:#6fb5ff;--ok:#5fd18a;--no:#ff8a80;--bd:#34465a;--w:#1d4166;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body.big{font-size:22px}
+main{max-width:760px;margin:0 auto;padding:12px}
+h1{font-size:1.3em;margin:.2em 0}h2{font-size:1.15em;margin:.3em 0}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:12px;margin:10px 0}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:2px solid var(--ac);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer}
+button.pri{background:var(--ac);color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{color:#06121f}}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:4px solid #f5a300;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tabs button[aria-selected=true]{background:var(--ac);color:#fff}
+.steps{display:flex;gap:6px}.steps span{flex:1;text-align:center;border:2px solid var(--bd);border-radius:10px;padding:4px 2px;font-size:.8em}
+.steps .on{border-color:var(--ac);font-weight:700}.steps .dn{background:var(--ok);color:#fff;border-color:var(--ok)}
+canvas{width:100%;height:200px;display:block;border-radius:10px;background:var(--card);border:2px solid var(--bd)}
+label{display:block;font-weight:600;margin-top:6px}input[type=range]{width:100%;height:36px}
+.meter{height:22px;border:2px solid var(--bd);border-radius:11px;overflow:hidden}.meter i{display:block;height:100%;background:#e8590c;width:0;transition:width .2s}
+.opts{display:grid;gap:8px;margin:6px 0}.opt{text-align:left}.opt.good{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.bad{border-color:var(--no);border-style:dashed}
+.fb{min-height:1.4em;font-weight:600}.lnk{border:none;background:none;text-decoration:underline;min-height:36px}
+table{border-collapse:collapse;width:100%}th,td{border:2px solid var(--bd);padding:4px 6px;text-align:center}
+.chart{display:flex;align-items:flex-end;gap:6px;height:130px;border-bottom:3px solid var(--fg);padding:0 4px}
+.chart div{flex:1;background:#e8590c;color:#fff;font-size:.75em;text-align:center;min-width:26px;border-radius:6px 6px 0 0}
+textarea{width:100%;min-height:84px;border:2px solid var(--bd);border-radius:10px;padding:8px;background:var(--card);box-sizing:border-box}
+input[type=number]{width:5em;border:2px solid var(--bd);border-radius:8px;padding:6px;background:var(--card)}
+.frame{background:var(--w);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:.92em}
+.tc td,.tc th{text-align:left;vertical-align:top}
+details{margin:6px 0}summary{cursor:pointer;font-weight:700;min-height:36px}
+@media print{.noprint{display:none!important}}
+</style></head><body>
+<main>
+<div class="bar noprint" role="toolbar" aria-label="Tools">
+<h1 style="flex:1">🌊 Wave Lab</h1>
+<span id="tm" aria-label="Time left">⏱ 30:00</span>
+</div>
+<div class="bar noprint">
+<button id="bListen">🔊 Listen</button>
+<button id="bBig" aria-pressed="false">🔠 Big text</button>
+<button id="bCalm" aria-pressed="false">🐢 Calm motion</button>
+<button id="bTm" aria-pressed="true">⏱ Timer</button>
+</div>
+<div class="bar tabs noprint" role="tablist" style="margin-top:8px">
+<button role="tab" id="tS" aria-selected="true">Student Lab</button>
+<button role="tab" id="tT" aria-selected="false">Teacher Guide</button>
+</div>
+
+<section id="stu">
+<div class="steps" id="steps" aria-label="Progress"></div>
+<div class="card" id="simCard">
+<canvas id="cv" role="img" aria-label="Animated water wave"></canvas>
+<div id="ctl">
+<label for="amp">Amplitude (wave height): <b id="aV"></b></label>
+<input type="range" id="amp" min="1" max="5" step="1" value="3">
+<label for="wl">Wavelength (space between crests): <b id="wV"></b></label>
+<input type="range" id="wl" min="3" max="10" step="1" value="6">
+<p style="margin:6px 0 2px"><b id="eT"></b></p>
+<div class="meter" role="meter" aria-label="Wave energy" id="mtr" aria-valuemin="0" aria-valuemax="25"><i id="eB"></i></div>
+</div>
+</div>
+<details class="card"><summary>📖 Word bank / Banco de palabras / Pidgin words</summary>
+<div style="overflow-x:auto"><table><tr><th>English</th><th>Español</th><th>Hawaiʻi Pidgin</th><th>Picture</th></tr>
+<tr><td><b>wave</b>: energy moving</td><td>onda</td><td>wave: energy dat go moving</td><td>🌊</td></tr>
+<tr><td><b>crest</b>: highest point</td><td>cresta</td><td>crest: da top of da wave</td><td>⬆️</td></tr>
+<tr><td><b>trough</b>: lowest point</td><td>valle</td><td>trough: da bottom of da wave</td><td>⬇️</td></tr>
+<tr><td><b>amplitude</b>: height from rest line to crest</td><td>amplitud</td><td>amplitude: how tall da wave stay, from da middle line to da top</td><td>↕️</td></tr>
+<tr><td><b>wavelength</b>: crest to next crest</td><td>longitud de onda</td><td>wavelength: how far from one top to da next top</td><td>↔️</td></tr>
+<tr><td><b>energy</b>: ability to make things move</td><td>energía</td><td>energy: da powah dat make stuff move</td><td>⚡</td></tr></table></div>
+<p class="frame"><b>Pidgin tip:</b> Big amplitude = big energy. “Da taller da wave, da mo’ energy.”</p></details>
+<div class="card" id="stage" aria-live="off"></div>
+<div class="bar noprint"><button id="bBack">← Back</button><button id="bNext" class="pri">Next →</button></div>
+</section>
+
+<section id="tch" hidden>
+<div class="card"><h2>Standard and big idea</h2>
+<p><b>MS-PS4-1:</b> Use mathematical representations to describe a simple model for waves that includes how the amplitude of a wave is related to the energy in a wave. <i>Check the exact Indiana code and wording in your IDOE documents; this is the NGSS performance expectation the request named.</i></p>
+<p><b>Big idea:</b> Waves carry energy. Taller waves (greater amplitude) carry more energy. In this model, energy = amplitude × amplitude. The squared pattern is a simplified model and is an extension; the core goal is “more amplitude, more energy,” shown with numbers and a graph.</p></div>
+<div class="card"><h2>Pacing: 8-minute mini lesson, then 30-minute lab</h2>
+<table class="tc"><tr><th>Min</th><th>Stage</th><th>DOK</th></tr>
+<tr><td>0–5</td><td>1. Parts of a wave: tap to identify crest, trough, amplitude, wavelength</td><td>1 Recall</td></tr>
+<tr><td>5–13</td><td>2. Explore sliders, record 4+ amplitudes, read the bar graph</td><td>2 Skills and concepts</td></tr>
+<tr><td>13–23</td><td>3. Find the pattern in data, then write a CER</td><td>3 Strategic thinking</td></tr>
+<tr><td>23–30</td><td>4. Engineer challenges and a prediction beyond the data</td><td>4 Extended thinking</td></tr></table>
+<p>Students who finish early can reread their summary page; students who run long may skip Challenge C. Use the timer toggle for students who find countdowns stressful.</p></div>
+<div class="card"><h2>Mini lesson (about 8 minutes, before the lab)</h2>
+<ol><li><b>Hook (2 min).</b> Drop a pebble in a tray of water, then a larger rock. Ask: “Which splash moved the water more? Why?” Take two quick answers.</li>
+<li><b>I do (2 min).</b> Draw a wave on the board. Label crest, trough, rest line, amplitude, wavelength. Say each word, point, and have students echo. Show Spanish cognates (amplitud, energía, onda).</li>
+<li><b>We do (2 min).</b> Hold up a rope or slinky. Make a small wave, then a big one. Students show thumbs for “more energy.” Say: “Amplitude is the energy clue.”</li>
+<li><b>Preview (2 min).</b> Show the lab screen. Model one slider move and the Record button. Show the CER sentence frames. Remind students about Listen, Big text, Calm motion, and the word bank.</li></ol></div>
+<div class="card"><h2>Supports built in</h2>
+<ul><li><b>Special education:</b> one task per screen, instant feedback, hints, large buttons, Calm motion (stops animation), Big text, no time penalty, steps shown at the top.</li>
+<li><b>Struggling readers:</b> Listen reads the screen aloud, short sentences, icons, sentence frames for CER.</li>
+<li><b>Multilingual learners:</b> English/Spanish/Hawaiʻi Pidgin word bank with pictures, cognates, frames. The Pidgin entries, sentence frames, and hints are a starting draft; please have a Pidgin speaker (a student, colleague, or community member) adjust the wording so it sounds natural for your students. Pidgin is a language in its own right, separate from ʻŌlelo Hawaiʻi.</li><li><b>Also for multilingual learners:</b> Pair students by home language when possible and allow oral CER first.</li>
+<li><b>High ability:</b> Stage 4 half-step challenges and a prediction at amplitude 10. Extension: ask “Why might real waves break or lose energy?” and “Where does the squared pattern stop being a good model?”</li></ul></div>
+<div class="card"><h2>Answer key</h2>
+<ul><li>Stage 1: A crest, B trough, C amplitude, D wavelength.</li>
+<li>Stage 2: Amplitude 2 to 4 makes energy 4 times greater (4 to 16). Wavelength does not change energy in this model.</li>
+<li>Stage 3: Amplitude 5 gives 25; amplitude 6 gives 36. CER: <b>Claim</b> the amplitude-4 wave does more damage. <b>Evidence</b> energy 16 compared with 4 (4 times as much). <b>Reasoning</b> a wave with greater amplitude carries more energy, and energy is what moves and breaks things.</li>
+<li>Stage 4: Energy 9 at amplitude 3; energy 20 is closest at 4.5 (20.25); amplitude 10 gives 100.</li></ul></div>
+<div class="card"><h2>CER rubric (0–2 each)</h2>
+<table class="tc"><tr><th></th><th>2</th><th>1</th><th>0</th></tr>
+<tr><td>Claim</td><td>Names the correct wave</td><td>Vague (“the big one”)</td><td>Incorrect or missing</td></tr>
+<tr><td>Evidence</td><td>Uses numbers from the data</td><td>Data without numbers</td><td>None</td></tr>
+<tr><td>Reasoning</td><td>Links amplitude to energy and to damage</td><td>Mentions only one idea</td><td>None</td></tr></table>
+<p>Students can press Print or Copy on the last screen to turn in their work. No student data is stored by this page.</p></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const S={st:0,rec:[],ans:{},txt:{},t:1800,calm:false};
+const cv=$('#cv'),cx=cv.getContext('2d');
+function fit(){cv.width=cv.clientWidth;cv.height=200}
+addEventListener('resize',fit);fit();
+function amp(){return +$('#amp').value}function wl(){return +$('#wl').value}
+function draw(ts){
+const W=cv.width,H=cv.height,mid=H/2,sc=H/13,A=S.st==0?3:amp(),L=(S.st==0?6:wl())*W/14,k=2*Math.PI/L,ph=(S.calm||S.st==0)?0:ts/500;
+const y=x=>mid-A*sc*Math.sin(k*x-ph);
+cx.clearRect(0,0,W,H);
+const dk=matchMedia('(prefers-color-scheme:dark)').matches&&document.documentElement.dataset.theme!='light';
+cx.fillStyle=dk?'#2a6fb0':'#7fb8ea';cx.beginPath();cx.moveTo(0,H);
+for(let x=0;x<=W;x+=3)cx.lineTo(x,y(x));cx.lineTo(W,H);cx.closePath();cx.fill();
+cx.strokeStyle=dk?'#eaf0f6':'#14202e';cx.lineWidth=3;cx.beginPath();for(let x=0;x<=W;x+=3)x?cx.lineTo(x,y(x)):cx.moveTo(x,y(x));cx.stroke();
+cx.setLineDash([6,6]);cx.lineWidth=2;cx.beginPath();cx.moveTo(0,mid);cx.lineTo(W,mid);cx.stroke();cx.setLineDash([]);
+const bx=W*.8;cx.fillStyle='#e8590c';cx.beginPath();cx.arc(bx,y(bx)-12,12,0,7);cx.fill();
+if(S.st==0){
+const cxp=L/4,tx=3*L/4,top=mid-A*sc,f=cx.font='bold 20px sans-serif';
+const lab=(t,x,yy)=>{cx.fillStyle='#f5a300';cx.beginPath();cx.arc(x,yy,15,0,7);cx.fill();cx.fillStyle='#000';cx.textAlign='center';cx.fillText(t,x,yy+7)};
+cx.strokeStyle='#f5a300';cx.lineWidth=4;
+cx.beginPath();cx.moveTo(cxp+L*0.5,mid);cx.lineTo(cxp+L*0.5,mid);cx.stroke();
+cx.beginPath();cx.moveTo(cxp,mid);cx.lineTo(cxp,top);cx.stroke();
+cx.beginPath();cx.moveTo(cxp,top-18);cx.lineTo(cxp+L,top-18);cx.stroke();
+lab('A',cxp+26,top-2);lab('B',tx,mid+A*sc+2);lab('C',cxp-24,(mid+top)/2);lab('D',cxp+L/2,top-18);
+}
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+function upd(){const A=amp(),E=A*A;$('#aV').textContent=A;$('#wV').textContent=wl();
+$('#eT').textContent=`Energy = ${A} × ${A} = ${E} units`;$('#eB').style.width=E/25*100+'%';$('#mtr').setAttribute('aria-valuenow',E)}
+$('#amp').oninput=$('#wl').oninput=upd;
+const mc=(id,q,o,c,h,w)=>`<div class="q" data-id="${id}" data-c="${c}" data-w="${w}" data-h="${h}"><p><b>${q}</b></p><div class="opts">${o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}</div><button class="lnk">💡 Hint</button><p class="fb" aria-live="polite"></p></div>`;
+const num=(id,q,a,h)=>`<div class="q" data-id="${id}" data-a="${a}" data-h="${h}"><p><b>${q}</b> <input type="number" inputmode="decimal" aria-label="${q}"> <button class="chk">Check</button> <button class="lnk">💡 Hint</button></p><p class="fb" aria-live="polite"></p></div>`;
+const ta=(id,lab,fr)=>`<label for="${id}">${lab}</label><div class="frame">${fr}</div><textarea id="${id}" data-t="${id}">${S.txt[id]||''}</textarea>`;
+const stages=[
+{n:'1 Parts',min:5,dok:'DOK 1: Recall',h:()=>`<h2>Stage 1: Name the parts</h2><p>Look at the wave. Each yellow letter marks one part.</p>`+
+mc('p1','Which letter is the <b>crest</b> (highest point)?',['A','B','C','D'],0,'The crest is the top of the hill. Pidgin: Da crest, da top part.','Yes, the crest is the highest point.')+
+mc('p2','Which letter is the <b>trough</b> (lowest point)?',['A','B','C','D'],1,'The trough is the bottom of the valley. Pidgin: Da trough, da bottom part.','Yes, the trough is the lowest point.')+
+mc('p3','Which letter is the <b>amplitude</b> (height from the dashed rest line to the crest)?',['A','B','C','D'],2,'Find the short line from the dashed line up to the top. Pidgin: Look fo’ da short line from da dash line up to da top.','Yes. Amplitude is the wave’s height.')+
+mc('p4','Which letter is the <b>wavelength</b> (crest to next crest)?',['A','B','C','D'],3,'It is the long line across. Pidgin: Da long line going across.','Yes, wavelength is the distance across one full wave.'),
+ok:()=>['p1','p2','p3','p4'].every(i=>S.ans[i])},
+{n:'2 Explore',min:8,dok:'DOK 2: Skills and concepts',h:()=>`<h2>Stage 2: Test the wave</h2><p>Move the amplitude slider. Press <b>Record</b> for at least 4 different amplitudes (try 1, 2, 3, 4, 5).</p><button class="pri" id="rec">➕ Record this wave</button><div id="data"></div>`+
+mc('e1','Amplitude goes from 2 to 4. The energy becomes…',['2 times as big','4 times as big','8 times as big'],1,'Look at your table: energy at 2 and at 4. Pidgin: Look at your table. Energy at 2 an’ energy at 4.','Yes: 4 to 16 is 4 times as much.')+
+mc('e2','Keep amplitude the same. Change wavelength. Does energy change?',['Yes, it changes','No, it stays the same'],1,'Watch the energy number while you move the wavelength slider. Pidgin: Watch da energy number when you move da wavelength slider.','Right. In this model, amplitude sets the energy.'),
+ok:()=>new Set(S.rec.map(r=>r.a)).size>=4&&S.ans.e1&&S.ans.e2},
+{n:'3 Think',min:10,dok:'DOK 3: Strategic thinking',h:()=>`<h2>Stage 3: Find the pattern</h2><table><tr><th>Amplitude</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>Energy</th><td>1</td><td>4</td><td>9</td><td>16</td></tr></table><div id="g"></div>`+
+num('n1','Amplitude 5: energy =',25,'Multiply the amplitude by itself. Pidgin: Times da amplitude by itself.')+num('n2','Amplitude 6: energy =',36,'6 × 6.')+
+`<h2>Write a CER</h2><p>A dock gets hit by <b>Wave X</b> (amplitude 2) and <b>Wave Y</b> (amplitude 4). Which wave can do more damage?</p>`+
+ta('c','Claim (your answer)','Frame: I claim that Wave ___ can do more damage.<br><b>Pidgin:</b> Wave ___ can bust up da dock mo’.')+
+ta('ev','Evidence (numbers)','Frame: Wave X has energy ___ and Wave Y has energy ___. That is ___ times as much.<br><b>Pidgin:</b> Wave X get energy ___ an’ Wave Y get energy ___. Dat’s ___ times mo’.')+
+ta('rs','Reasoning (why)','Frame: A wave with greater ___ carries more ___. More energy can ___ things more.<br><b>Pidgin:</b> Da mo’ amplitude, da mo’ energy. Mo’ energy can bust up stuff mo’.')+
+`<button id="cer">Check my CER</button><p class="fb" id="cfb" aria-live="polite"></p>`,
+ok:()=>S.ans.n1&&S.ans.n2&&['c','ev','rs'].every(k=>(S.txt[k]||'').trim().length>=15)},
+{n:'4 Design',min:7,dok:'DOK 4: Extended thinking',h:()=>`<h2>Stage 4: Engineer challenges</h2><p>Use the amplitude slider. It now moves in half steps.</p>
+<div class="q" data-id="d1" data-t="3"><p><b>Challenge A:</b> Make a wave with energy 9. <button class="tst">Test it</button></p><p class="fb" aria-live="polite"></p></div>
+<div class="q" data-id="d2" data-t="4.5"><p><b>Challenge B:</b> Get as close as you can to energy 20 without going under. <button class="tst">Test it</button></p><p class="fb" aria-live="polite"></p></div>`+
+num('d3','Challenge C: Predict the energy of a tsunami-size wave with amplitude 10:',100,'Use the pattern from Stage 3. Pidgin: Use da pattern from Stage 3.')+
+ta('rf','Reflect: Why do very tall waves, like tsunamis, cause so much damage?','Frame: Tall waves have large ___, so they carry much more ___. For example, amplitude 10 has energy ___.<br><b>Pidgin:</b> Tall waves get big amplitude, so dey get plenny energy. Amplitude 10 get energy ___.'),
+ok:()=>S.ans.d1&&S.ans.d2&&S.ans.d3&&(S.txt.rf||'').trim().length>=15},
+{n:'5 Done',min:0,dok:'My Results',h:()=>`<h2>🎉 My Results</h2><p>Great work, scientist! Print this page or copy it to turn it in.</p><h2>My data</h2>${tbl()}<h2>Claim</h2><p>${esc(S.txt.c)}</p><h2>Evidence</h2><p>${esc(S.txt.ev)}</p><h2>Reasoning</h2><p>${esc(S.txt.rs)}</p><h2>Reflection</h2><p>${esc(S.txt.rf)}</p><div class="bar noprint"><button class="pri" id="pr">🖨 Print</button><button id="cp">📋 Copy</button></div><p id="cpm" aria-live="polite"></p>`,ok:()=>true}];
+const esc=s=>(s||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function tbl(){return S.rec.length?`<table><tr><th>Amplitude</th><th>Wavelength</th><th>Energy</th></tr>${S.rec.map(r=>`<tr><td>${r.a}</td><td>${r.w}</td><td>${r.e}</td></tr>`).join('')}</table>`:'<p>No data recorded.</p>'}
+function chart(){const s=[...S.rec].sort((a,b)=>a.a-b.a);return s.length?`<div class="chart" role="img" aria-label="Bar graph of energy for each amplitude">${s.map(r=>`<div style="height:${r.e/25*100}%">${r.e}</div>`).join('')}</div><div class="chart" style="height:auto;border:none">${s.map(r=>`<div style="background:none;color:inherit">a=${r.a}</div>`).join('')}</div>`:''}
+function dataUI(){const d=$('#data');if(d)d.innerHTML=tbl()+chart()}
+function go(i){S.st=i;const g=stages[i];$('#stage').innerHTML=g.h();
+$('#ctl').hidden=i==0||i==4;$('#simCard').hidden=i==4;
+const a=$('#amp');a.step=i==3?.5:1;if(i==1){a.value=1}if(i==3){a.value=2}upd();
+$('#steps').innerHTML=stages.map((s,j)=>`<span class="${j==i?'on':j<i?'dn':''}">${j<i?'✓':''} ${s.n}</span>`).join('');
+$('#bBack').disabled=i==0;$('#bNext').style.display=i==4?'none':'';chkNext();dataUI();scrollTo(0,0);
+if(i==2)$('#g').innerHTML='<p><b>Graph of the pattern:</b></p><div class="chart" role="img" aria-label="Bar graph, energy 1, 4, 9, 16">'+[1,4,9,16].map(e=>`<div style="height:${e/25*100}%">${e}</div>`).join('')+'</div>'}
+function chkNext(){const g=stages[S.st];$('#bNext').disabled=!g.ok();$('#bNext').textContent=S.st==3?'Finish ✔':'Next →'}
+$('#bNext').onclick=()=>go(S.st+1);$('#bBack').onclick=()=>go(S.st-1);
+$('#stage').addEventListener('click',e=>{const t=e.target,q=t.closest('.q'),fb=q&&q.querySelector('.fb');
+if(t.id=='rec'){S.rec.push({a:amp(),w:wl(),e:amp()*amp()});dataUI()}
+else if(t.classList.contains('opt')){const ok=+t.dataset.i==+q.dataset.c;t.classList.add(ok?'good':'bad');fb.textContent=ok?'✅ '+q.dataset.w:'Not yet. Try again.';if(ok){S.ans[q.dataset.id]=1;q.querySelectorAll('.opt').forEach(b=>b.disabled=true)}}
+else if(t.classList.contains('lnk')){fb.textContent='💡 '+q.dataset.h}
+else if(t.classList.contains('chk')){const v=+q.querySelector('input').value,ok=v==+q.dataset.a;fb.textContent=ok?'✅ Correct!':'Not yet. Check the pattern and try again.';if(ok)S.ans[q.dataset.id]=1}
+else if(t.classList.contains('tst')){const ok=amp()==+q.dataset.t;fb.textContent=ok?`✅ Energy ${amp()*amp()}. You did it!`:`Your wave has energy ${amp()*amp()}. Adjust the slider and test again.`;if(ok)S.ans[q.dataset.id]=1}
+else if(t.id=='cer'){const c=(S.txt.c||'').toLowerCase(),ev=S.txt.ev||'',rs=(S.txt.rs||'').toLowerCase(),m=[];
+if(!/(y|4|four)/.test(c))m.push('Name Wave Y or amplitude 4 in your claim.');if(!/\d/.test(ev))m.push('Add numbers to your evidence.');if(!(/energy/.test(rs)&&/amplitude/.test(rs)))m.push('Use the words amplitude and energy in your reasoning.');
+$('#cfb').textContent=m.length?'Try this: '+m.join(' '):'✅ Strong CER! Claim, evidence, and reasoning are all there.'}
+else if(t.id=='pr')print();
+else if(t.id=='cp'){const x=$('#stage').innerText;(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>$('#cpm').textContent='Copied!').catch(()=>$('#cpm').textContent='Copy blocked. Use Print or select the text.')}
+chkNext()});
+$('#stage').addEventListener('input',e=>{if(e.target.dataset.t){S.txt[e.target.dataset.t]=e.target.value;chkNext()}});
+$('#amp').addEventListener('input',chkNext);
+let sp;$('#bListen').onclick=()=>{if(!('speechSynthesis' in window))return;if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+speechSynthesis.speak(new SpeechSynthesisUtterance($('#tch').hidden?$('#stage').innerText:$('#tch').innerText))};
+$('#bBig').onclick=e=>{document.body.classList.toggle('big');e.target.setAttribute('aria-pressed',document.body.classList.contains('big'));setTimeout(fit,50)};
+$('#bCalm').onclick=e=>{S.calm=!S.calm;e.target.setAttribute('aria-pressed',S.calm)};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){S.calm=true;$('#bCalm').setAttribute('aria-pressed',true)}
+$('#bTm').onclick=e=>{const o=$('#tm').hidden=!$('#tm').hidden;e.target.setAttribute('aria-pressed',!o)};
+setInterval(()=>{if(S.t>0)S.t--;const m=Math.floor(S.t/60),s=S.t%60;$('#tm').textContent=`⏱ ${m}:${String(s).padStart(2,'0')}`},1000);
+function tab(t){$('#stu').hidden=t;$('#tch').hidden=!t;$('#tS').setAttribute('aria-selected',!t);$('#tT').setAttribute('aria-selected',t);setTimeout(fit,30)}
+$('#tS').onclick=()=>tab(false);$('#tT').onclick=()=>tab(true);
+go(0);
+</script></body></html>
